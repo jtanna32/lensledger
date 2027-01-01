@@ -14,9 +14,13 @@ def add_demo_data(db: Session) -> bool:
     if db.scalar(select(Frame.id).where(Frame.sku == "DEMO-101")) is not None:
         return False
 
-    asha = Customer(full_name="Asha Demo", phone="5550100001", email="asha@example.com")
-    rohan = Customer(full_name="Rohan Demo", phone="5550100001")
-    meera = Customer(full_name="Meera Demo", phone="5550100002")
+    customer_one = Customer(
+        full_name="Demo Customer One",
+        phone="2025550101",
+        email="customer.one@example.com",
+    )
+    customer_two = Customer(full_name="Demo Customer Two", phone="2025550101")
+    customer_three = Customer(full_name="Demo Customer Three", phone="2025550102")
 
     harbour = Frame(
         sku="DEMO-101",
@@ -42,14 +46,14 @@ def add_demo_data(db: Session) -> bool:
         price=Decimal("3200.00"),
         stock=0,
     )
-    db.add_all([asha, rohan, meera, harbour, dune, willow])
+    db.add_all([customer_one, customer_two, customer_three, harbour, dune, willow])
     db.flush()  # sends the rows to the database, which gives each one its id
 
     # The stock numbers above are what is left after these orders.
     for customer, frame, stage in [
-        (asha, harbour, OrderStage.COLLECTED),
-        (rohan, dune, OrderStage.IN_PROGRESS),
-        (meera, willow, OrderStage.PLACED),
+        (customer_one, harbour, OrderStage.COLLECTED),
+        (customer_two, dune, OrderStage.IN_PROGRESS),
+        (customer_three, willow, OrderStage.PLACED),
     ]:
         db.add(
             Order(
