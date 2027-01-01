@@ -7,7 +7,7 @@ import pytest
 
 @pytest.fixture
 def customer(client):
-    data = {"full_name": "Asha Verma", "phone": "5550001111"}
+    data = {"full_name": "Asha Verma", "phone": "5550100011"}
     return client.post("/customers", json=data).json()
 
 
@@ -115,7 +115,7 @@ def test_cancelling_twice_at_once_returns_one_frame(client, customer, frame):
 
 
 def test_list_newest_first_and_filter(client, customer, frame):
-    data = {"full_name": "Rohan Verma", "phone": "5550001111"}
+    data = {"full_name": "Rohan Verma", "phone": "5550100011"}
     rohan = client.post("/customers", json=data).json()
     first = place(client, customer, frame).json()
     second = place(client, rohan, frame).json()

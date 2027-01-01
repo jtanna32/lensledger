@@ -74,7 +74,7 @@ def test_family_can_share_a_phone(client):
 )
 def test_search(client, search, expected):
     add(client)
-    add(client, full_name="Meera Shah", phone="5550001111")
+    add(client, full_name="Meera Shah", phone="5550100011")
 
     response = client.get("/customers", params={"search": search})
 
@@ -96,13 +96,13 @@ def test_list_in_pages(client):
 def test_update_changes_only_the_fields_sent(client):
     before = add(client)
 
-    response = client.patch(f"/customers/{before['id']}", json={"phone": "5550002222"})
+    response = client.patch(f"/customers/{before['id']}", json={"phone": "5550100012"})
 
     assert response.status_code == 200
     after = response.json()
     assert after["updated_at"] > before["updated_at"]
     assert after == before | {
-        "phone": "5550002222",
+        "phone": "5550100012",
         "updated_at": after["updated_at"],
     }
 
