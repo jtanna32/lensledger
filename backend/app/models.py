@@ -2,8 +2,17 @@
 
 from datetime import datetime
 from decimal import Decimal
+from enum import StrEnum
 
-from sqlalchemy import CheckConstraint, DateTime, Index, Numeric, String, func
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Numeric,
+    String,
+    func,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
@@ -61,3 +70,40 @@ class Frame(Base):
 
 
 Index("uq_frames_sku", Frame.sku, unique=True)
+
+
+class OrderStage(StrEnum):
+    """Where an order is right now."""
+
+    PLACED = "placed"
+    IN_PROGRESS = "in_progress"
+    READY = "ready"
+    COLLECTED = "collected"
+    CANCELLED = "cancelled"
+
+
+class Order(Base):
+    """One customer ordering one frame."""
+
+    __tablename__ = "orders"
+    __table_args__ = (
+        CheckConstraint("price >= 0", name="ck_orders_price"),
+        CheckConstraint(
+            "stage IN ('placed', 'in_progress', 'ready', 'collected', 'cancelled')",
+            name="ck_orders_stage",
+        ),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    # A foreign key: the database only accepts ids that exist in the other table.
+    customer_id: Mapped[int] = mapped_column(ForeignKey("customers.id"), index=True)
+    frame_id: Mapped[int] = mapped_column(ForeignKey("frames.id"))
+    # Copied from the frame, so later price changes do not alter old orders.
+    price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    stage: Mapped[str] = mapped_column(String(20))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now()
+    )
+    updated_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), onupdate=func.now()
+    )

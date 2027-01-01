@@ -1,8 +1,11 @@
-"""Creates the FastAPI app. Start it with: uvicorn app.main:app --reload"""
+"""Creates the FastAPI app. Start it with:
+
+python -m uvicorn app.main:app --reload --port 8001
+"""
 
 from fastapi import FastAPI
 
-from app.routers import customers, frames
+from app.routers import customers, frames, orders
 
 app = FastAPI(
     title="LensLedger API",
@@ -11,6 +14,7 @@ app = FastAPI(
 )
 app.include_router(customers.router)
 app.include_router(frames.router)
+app.include_router(orders.router)
 
 
 @app.get("/health", tags=["health"])

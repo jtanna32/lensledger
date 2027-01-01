@@ -14,6 +14,9 @@ from pydantic import (
     StringConstraints,
 )
 
+from app.models import OrderStage
+from app.routers.common import MAX_INT
+
 
 def remove_phone_separators(value: str) -> str:
     """Turn "+91 98765-43210" into "+919876543210"."""
@@ -137,5 +140,26 @@ class FrameRead(BaseModel):
     colour: str
     price: Decimal
     stock: int
+    created_at: datetime
+    updated_at: datetime
+
+
+class OrderCreate(BaseModel):
+    customer_id: Annotated[int, Field(ge=1, le=MAX_INT)]
+    frame_id: Annotated[int, Field(ge=1, le=MAX_INT)]
+
+
+class StageChange(BaseModel):
+    stage: OrderStage
+
+
+class OrderRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    customer_id: int
+    frame_id: int
+    price: Decimal
+    stage: OrderStage
     created_at: datetime
     updated_at: datetime
