@@ -2,15 +2,15 @@
 
 import pytest
 
-PARENT = {
-    "full_name": "Demo Parent",
-    "phone": "+1 202-555-0101",
-    "email": "parent@example.com",
+ASHA = {
+    "full_name": "Asha Verma",
+    "phone": "+91 98765-43210",
+    "email": "asha@example.com",
 }
 
 
 def add(client, **changes):
-    response = client.post("/customers", json=PARENT | changes)
+    response = client.post("/customers", json=ASHA | changes)
     assert response.status_code == 201, response.text
     return response.json()
 
@@ -21,10 +21,10 @@ def names(response):
 
 
 def test_create_then_read(client):
-    created = add(client, full_name="  Demo Parent ")
+    created = add(client, full_name="  Asha Verma ")
 
-    assert created["full_name"] == "Demo Parent"
-    assert created["phone"] == "+12025550101"
+    assert created["full_name"] == "Asha Verma"
+    assert created["phone"] == "+919876543210"
     assert client.get(f"/customers/{created['id']}").json() == created
 
 
@@ -39,7 +39,7 @@ def test_create_then_read(client):
     ],
 )
 def test_create_rejects_bad_data(client, changes):
-    response = client.post("/customers", json=PARENT | changes)
+    response = client.post("/customers", json=ASHA | changes)
 
     assert response.status_code == 422
     assert client.get("/customers").json() == []
@@ -49,8 +49,7 @@ def test_same_name_and_phone_is_a_duplicate(client):
     add(client)
 
     response = client.post(
-        "/customers",
-        json=PARENT | {"full_name": "demo parent", "phone": "+12025550101"},
+        "/customers", json=ASHA | {"full_name": "asha verma", "phone": "+919876543210"}
     )
 
     assert response.status_code == 409
@@ -58,24 +57,24 @@ def test_same_name_and_phone_is_a_duplicate(client):
 
 def test_family_can_share_a_phone(client):
     add(client)
-    add(client, full_name="Demo Child")
+    add(client, full_name="Rohan Verma")
 
-    assert names(client.get("/customers")) == ["Demo Child", "Demo Parent"]
+    assert names(client.get("/customers")) == ["Asha Verma", "Rohan Verma"]
 
 
 @pytest.mark.parametrize(
     ("search", "expected"),
     [
-        ("PARENT", ["Demo Parent"]),
-        ("202-555 01", ["Demo Parent"]),
-        ("303", ["Demo Neighbour"]),
+        ("VERMA", ["Asha Verma"]),
+        ("98765 43", ["Asha Verma"]),
+        ("555", ["Meera Shah"]),
         ("%", []),
         ("-", []),
     ],
 )
 def test_search(client, search, expected):
     add(client)
-    add(client, full_name="Demo Neighbour", phone="3035550102")
+    add(client, full_name="Meera Shah", phone="5550100011")
 
     response = client.get("/customers", params={"search": search})
 
@@ -87,23 +86,23 @@ def test_search_rejects_nul_character(client):
 
 
 def test_list_in_pages(client):
-    for name in ["Demo C", "Demo A", "Demo B"]:
+    for name in ["Chitra", "Arun", "Bina"]:
         add(client, full_name=name)
 
-    assert names(client.get("/customers?limit=2")) == ["Demo A", "Demo B"]
-    assert names(client.get("/customers?limit=2&offset=2")) == ["Demo C"]
+    assert names(client.get("/customers?limit=2")) == ["Arun", "Bina"]
+    assert names(client.get("/customers?limit=2&offset=2")) == ["Chitra"]
 
 
 def test_update_changes_only_the_fields_sent(client):
     before = add(client)
 
-    response = client.patch(f"/customers/{before['id']}", json={"phone": "2025550103"})
+    response = client.patch(f"/customers/{before['id']}", json={"phone": "5550100012"})
 
     assert response.status_code == 200
     after = response.json()
     assert after["updated_at"] > before["updated_at"]
     assert after == before | {
-        "phone": "2025550103",
+        "phone": "5550100012",
         "updated_at": after["updated_at"],
     }
 
@@ -117,10 +116,10 @@ def test_update_can_clear_email_but_not_name(client):
 
 def test_update_cannot_create_a_duplicate(client):
     add(client)
-    child = add(client, full_name="Demo Child")
+    rohan = add(client, full_name="Rohan Verma")
 
     response = client.patch(
-        f"/customers/{child['id']}", json={"full_name": "Demo Parent"}
+        f"/customers/{rohan['id']}", json={"full_name": "Asha Verma"}
     )
 
     assert response.status_code == 409

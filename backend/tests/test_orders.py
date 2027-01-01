@@ -7,7 +7,7 @@ import pytest
 
 @pytest.fixture
 def customer(client):
-    data = {"full_name": "Demo Customer One", "phone": "2025550101"}
+    data = {"full_name": "Asha Verma", "phone": "5550100011"}
     return client.post("/customers", json=data).json()
 
 
@@ -115,10 +115,10 @@ def test_cancelling_twice_at_once_returns_one_frame(client, customer, frame):
 
 
 def test_list_newest_first_and_filter(client, customer, frame):
-    data = {"full_name": "Demo Customer Two", "phone": "2025550101"}
-    other = client.post("/customers", json=data).json()
+    data = {"full_name": "Rohan Verma", "phone": "5550100011"}
+    rohan = client.post("/customers", json=data).json()
     first = place(client, customer, frame).json()
-    second = place(client, other, frame).json()
+    second = place(client, rohan, frame).json()
     move(client, second, "in_progress")
 
     def ids(**params):
@@ -126,7 +126,7 @@ def test_list_newest_first_and_filter(client, customer, frame):
 
     assert ids() == [second["id"], first["id"]]
     assert ids(stage="placed") == [first["id"]]
-    assert ids(customer_id=other["id"]) == [second["id"]]
+    assert ids(customer_id=rohan["id"]) == [second["id"]]
 
 
 def test_unknown_order(client):

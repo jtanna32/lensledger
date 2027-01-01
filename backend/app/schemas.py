@@ -19,7 +19,7 @@ from app.routers.common import MAX_INT
 
 
 def remove_phone_separators(value: str) -> str:
-    """Turn "+1 202-555-0101" into "+12025550101"."""
+    """Turn "+91 98765-43210" into "+919876543210"."""
     return re.sub(r"[\s().-]", "", value)
 
 
