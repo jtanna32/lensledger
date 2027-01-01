@@ -2,7 +2,7 @@
 
 from fastapi import FastAPI
 
-from app.routers import customers
+from app.routers import customers, frames
 
 app = FastAPI(
     title="LensLedger API",
@@ -10,6 +10,7 @@ app = FastAPI(
     version="0.1.0",
 )
 app.include_router(customers.router)
+app.include_router(frames.router)
 
 
 @app.get("/health", tags=["health"])

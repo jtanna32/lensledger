@@ -1,7 +1,7 @@
 # LensLedger backend
 
 A REST API built with FastAPI, SQLAlchemy and PostgreSQL. It currently handles
-customers: create, list, search, read and update.
+customers, and frames with stock.
 
 ## Run it on a Mac
 
@@ -60,10 +60,19 @@ never touch `lensledger`.
 | GET | `/customers` | List customers, with `search`, `limit` and `offset` |
 | GET | `/customers/{id}` | Read one customer |
 | PATCH | `/customers/{id}` | Change only the fields you send |
+| POST | `/frames` | Create a frame |
+| GET | `/frames` | List frames, with `search`, `in_stock`, `limit` and `offset` |
+| GET | `/frames/{id}` | Read one frame |
+| PATCH | `/frames/{id}` | Change only the fields you send, except stock |
+| POST | `/frames/{id}/stock` | Add or remove stock, for example `{"change": -1}` |
 | GET | `/health` | Check that the API is running |
 
 Family members may share a phone number. The same name with the same phone is a
 duplicate and returns `409 Conflict`.
+
+Each frame has its own SKU, the shop's code for it. Stock can never go below
+zero: removing more than the shop has returns `409 Conflict`. Prices come back as
+text, such as `"2499.00"`, so that no rounding happens on the way.
 
 ## Change the database
 

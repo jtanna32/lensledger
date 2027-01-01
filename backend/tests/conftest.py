@@ -30,8 +30,8 @@ def migrated_database():
 
 @pytest.fixture
 def client():
-    """Give each test an API client and an empty customers table."""
+    """Give each test an API client and empty tables."""
     with engine.begin() as connection:
-        connection.execute(text("TRUNCATE customers RESTART IDENTITY CASCADE"))
+        connection.execute(text("TRUNCATE customers, frames RESTART IDENTITY CASCADE"))
     with TestClient(app) as test_client:
         yield test_client
