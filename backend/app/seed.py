@@ -14,9 +14,9 @@ def add_demo_data(db: Session) -> bool:
     if db.scalar(select(Frame.id).where(Frame.sku == "DEMO-101")) is not None:
         return False
 
-    asha = Customer(full_name="Asha Demo", phone="5550100001", email="asha@example.com")
-    rohan = Customer(full_name="Rohan Demo", phone="5550100001")
-    meera = Customer(full_name="Meera Demo", phone="5550100002")
+    asha = Customer(full_name="Asha Demo", phone="0000001", email="asha@example.com")
+    rohan = Customer(full_name="Rohan Demo", phone="0000001")
+    meera = Customer(full_name="Meera Demo", phone="0000002")
 
     harbour = Frame(
         sku="DEMO-101",
