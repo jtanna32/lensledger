@@ -32,6 +32,8 @@ def migrated_database():
 def client():
     """Give each test an API client and empty tables."""
     with engine.begin() as connection:
-        connection.execute(text("TRUNCATE customers, frames RESTART IDENTITY CASCADE"))
+        connection.execute(
+            text("TRUNCATE customers, frames, orders RESTART IDENTITY CASCADE")
+        )
     with TestClient(app) as test_client:
         yield test_client
