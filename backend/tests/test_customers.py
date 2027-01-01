@@ -2,9 +2,11 @@
 
 import pytest
 
+from app.routers.common import MAX_INT
+
 ASHA = {
     "full_name": "Asha Verma",
-    "phone": "+91 98765-43210",
+    "phone": "+0 00-00 12",
     "email": "asha@example.com",
 }
 
@@ -24,7 +26,7 @@ def test_create_then_read(client):
     created = add(client, full_name="  Asha Verma ")
 
     assert created["full_name"] == "Asha Verma"
-    assert created["phone"] == "+919876543210"
+    assert created["phone"] == "+0000012"
     assert client.get(f"/customers/{created['id']}").json() == created
 
 
@@ -49,7 +51,7 @@ def test_same_name_and_phone_is_a_duplicate(client):
     add(client)
 
     response = client.post(
-        "/customers", json=ASHA | {"full_name": "asha verma", "phone": "+919876543210"}
+        "/customers", json=ASHA | {"full_name": "asha verma", "phone": "+0000012"}
     )
 
     assert response.status_code == 409
@@ -66,15 +68,15 @@ def test_family_can_share_a_phone(client):
     ("search", "expected"),
     [
         ("VERMA", ["Asha Verma"]),
-        ("98765 43", ["Asha Verma"]),
-        ("555", ["Meera Shah"]),
+        ("00-00 12", ["Asha Verma"]),
+        ("34", ["Meera Shah"]),
         ("%", []),
         ("-", []),
     ],
 )
 def test_search(client, search, expected):
     add(client)
-    add(client, full_name="Meera Shah", phone="5550100011")
+    add(client, full_name="Meera Shah", phone="0000034")
 
     response = client.get("/customers", params={"search": search})
 
@@ -96,13 +98,13 @@ def test_list_in_pages(client):
 def test_update_changes_only_the_fields_sent(client):
     before = add(client)
 
-    response = client.patch(f"/customers/{before['id']}", json={"phone": "5550100012"})
+    response = client.patch(f"/customers/{before['id']}", json={"phone": "0000056"})
 
     assert response.status_code == 200
     after = response.json()
     assert after["updated_at"] > before["updated_at"]
     assert after == before | {
-        "phone": "5550100012",
+        "phone": "0000056",
         "updated_at": after["updated_at"],
     }
 
@@ -128,4 +130,4 @@ def test_update_cannot_create_a_duplicate(client):
 def test_unknown_customer(client):
     assert client.get("/customers/999").status_code == 404
     assert client.patch("/customers/999", json={}).status_code == 404
-    assert client.get("/customers/99999999999").status_code == 422
+    assert client.get(f"/customers/{MAX_INT + 1}").status_code == 422
